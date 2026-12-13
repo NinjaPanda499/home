@@ -4,353 +4,146 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Home</title>
-<link href="https://googleapis.com" rel="stylesheet">
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
-  
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
   body {
-    height: 100vh;
-    width: 100vw;
-    overflow: hidden;
-    background: linear-gradient(rgba(8, 12, 16, 0.45), rgba(8, 12, 16, 0.7)),
-                url('https://unsplash.com') center/cover no-repeat;
-    color: #ffffff;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    padding: 40px 20px;
-    user-select: none;
-    position: relative;
+    min-height: 100vh; background-color: #07090e; color: #fff; overflow-x: hidden;
+    background-image: radial-gradient(rgba(139,92,246,.18) 1px, transparent 1px), radial-gradient(rgba(0,220,255,.12) 1px, #07090e 1px);
+    background-size: 32px 32px; background-position: 0 0, 16px 16px;
   }
-
-  #rainCanvas {
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    pointer-events: none;
-    z-index: 1;
+  body.rain-theme { background: linear-gradient(rgba(8,12,16,.55), rgba(8,12,16,.75)), url('https://unsplash.com') center/cover fixed; }
+  #rainCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 0; display: none; }
+  body.rain-theme #rainCanvas { display: block; }
+  .navbar {
+    position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-around; align-items: center;
+    padding: 15px; background: rgba(7,9,14,.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,.08);
   }
-
-  .top-bar, .center-widget, .dock { position: relative; z-index: 2; }
-
-  .top-bar {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    padding: 0 25px;
-    font-size: 0.8rem;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.65);
-  }
-
-  .center-widget { text-align: center; margin-top: -20px; }
-
-  .day {
-    font-size: 4.5rem;
-    font-weight: 700;
-    letter-spacing: 18px;
-    text-transform: uppercase;
-    text-shadow: 0 8px 25px rgba(0,0,0,0.5);
-    margin-right: -18px;
-  }
-
-  .date {
-    font-size: 1.1rem;
-    font-weight: 200;
-    letter-spacing: 8px;
-    text-transform: uppercase;
-    margin-top: 8px;
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  .clock {
-    font-size: 2.2rem;
-    font-weight: 400;
-    letter-spacing: 6px;
-    margin-top: 18px;
-    color: #99e9f2;
-  }
-
-  .search-box { margin-top: 28px; }
-
-  .search-box input {
-    width: 420px;
-    max-width: 85vw;
-    padding: 14px 24px;
-    border-radius: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(15, 25, 30, 0.35);
-    backdrop-filter: blur(12px);
-    color: #fff;
-    font-size: 0.95rem;
-    letter-spacing: 1px;
-    outline: none;
-    transition: all 0.25s ease;
-  }
-
-  .search-box input::placeholder { color: rgba(255, 255, 255, 0.55); }
-  .search-box input:focus {
-    background: rgba(15, 25, 30, 0.55);
-    border-color: rgba(153, 233, 242, 0.6);
-    box-shadow: 0 0 20px rgba(153, 233, 242, 0.2);
-  }
-
-  .dock {
-    display: flex;
-    gap: 14px;
-    padding: 12px 22px;
-    border-radius: 22px;
-    background: rgba(10, 18, 22, 0.55);
-    backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  }
-
-  .dock a, .dock button {
-    text-decoration: none;
-    color: #fff;
-    font-size: 0.85rem;
-    font-weight: 400;
-    letter-spacing: 1.5px;
-    padding: 10px 16px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.06);
-    border: none;
-    cursor: pointer;
-    transition: transform 0.2s ease, background 0.2s ease;
-  }
-
-  .dock a:hover, .dock button:hover {
-    transform: translateY(-5px);
-    background: rgba(153, 233, 242, 0.25);
-  }
-
-  .dock .menu-btn {
-    background: rgba(153, 233, 242, 0.2);
-    border: 1px solid rgba(153, 233, 242, 0.4);
-    font-weight: 600;
-  }
-
-  .drawer-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(5, 10, 14, 0.55);
-    backdrop-filter: blur(16px);
-    z-index: 10;
-    display: none;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-  }
-
-  .drawer-overlay.active { display: flex; }
-
-  .drawer-box {
-    width: 680px;
-    max-width: 95vw;
-    max-height: 80vh;
-    background: rgba(15, 24, 30, 0.75);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 24px;
-    padding: 28px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .drawer-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding-bottom: 14px;
-  }
-
-  .tabs { display: flex; gap: 10px; flex-wrap: wrap; }
-
-  .tab-btn {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid transparent;
-    color: rgba(255, 255, 255, 0.7);
-    padding: 8px 16px;
-    border-radius: 12px;
-    font-size: 0.8rem;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-
-  .tab-btn.active, .tab-btn:hover {
-    background: rgba(153, 233, 242, 0.2);
-    border-color: rgba(153, 233, 242, 0.4);
-    color: #fff;
-  }
-
-  .close-btn {
-    background: none;
-    border: none;
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 1.4rem;
-    cursor: pointer;
-    padding: 4px 10px;
-  }
-  .close-btn:hover { color: #fff; }
-
-  .tab-content { display: none; overflow-y: auto; padding-right: 4px; }
-  .tab-content.active { display: block; }
-
-  .grid-links {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 12px;
-  }
-
-  .grid-links a {
-    text-decoration: none;
-    color: #fff;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 16px 12px;
-    border-radius: 14px;
-    text-align: center;
-    font-size: 0.85rem;
-    letter-spacing: 1px;
-    transition: all 0.2s ease;
-  }
-
-  .grid-links a:hover {
-    background: rgba(153, 233, 242, 0.22);
-    border-color: rgba(153, 233, 242, 0.5);
-    transform: translateY(-3px);
-  }
+  .nav-item { background: none; border: none; color: #d0d5dd; font-size: .95rem; font-weight: 500; cursor: pointer; padding: 6px 12px; }
+  .nav-item:hover { color: #fff; }
+  .nav-item.active { color: #8b5cf6; font-weight: 700; }
+  .container { position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; padding: 24px 20px 60px; }
+  .view { display: none; } .view.active { display: block; }
+  .home-hero { height: 75vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .mond-day { font-size: 3.8rem; font-weight: 700; letter-spacing: 14px; margin-right: -14px; }
+  .mond-clock { font-size: 2rem; color: #8b5cf6; letter-spacing: 4px; margin: 12px 0 26px; }
+  .secret-input { width: 380px; max-width: 90vw; padding: 14px 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(20,24,36,.85); color: #fff; font-size: .95rem; outline: none; text-align: center; }
+  .secret-input:focus { border-color: #8b5cf6; }
+  .controls { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 28px; }
+  .category-select { width: 320px; max-width: 90vw; padding: 10px 14px; border-radius: 8px; background: #0d1017; color: #fff; border: 1px solid rgba(255,255,255,.25); font-size: .9rem; outline: none; }
+  .fav-toggle { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: #e2e8f0; cursor: pointer; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 22px 16px; }
+  .card { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #fff; transition: transform .2s; }
+  .card:hover { transform: translateY(-5px); }
+  .card-thumb { width: 100%; aspect-ratio: 1/1; border-radius: 22px; overflow: hidden; display: flex; justify-content: center; align-items: center; font-size: 2rem; font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.1); }
+  .card-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .card-footer { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 6px 0; }
+  .card-title { font-size: .85rem; text-align: center; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .star-btn { background: none; border: none; color: #94a3b8; font-size: 1.15rem; cursor: pointer; }
+  .star-btn.starred { color: #facc15; }
+  .settings-panel { max-width: 480px; margin: 40px auto; background: rgba(18,22,33,.9); border: 1px solid rgba(255,255,255,.12); border-radius: 18px; padding: 26px; display: flex; flex-direction: column; gap: 18px; }
+  .setting-row { display: flex; justify-content: space-between; align-items: center; }
+  .toggle-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #8b5cf6; background: rgba(139,92,246,.2); color: #fff; cursor: pointer; }
 </style>
 </head>
 <body>
-
-  <canvas id="rainCanvas"></canvas>
-
-  <div class="top-bar">
-    <span>RAINMETER // WEB</span>
-    <span>PRESS [ESC] TO CLOSE MENU</span>
-  </div>
-
-  <div class="center-widget">
-    <div class="day" id="day">SUNDAY</div>
-    <div class="date" id="date">DECEMBER 13, 2026</div>
-    <div class="clock" id="clock">12:00 AM</div>
-
-    <form class="search-box" action="https://google.com" method="GET">
-      <input type="text" name="q" placeholder="Search the web..." autocomplete="off" autofocus>
-    </form>
-  </div>
-
-  <div class="dock">
-    <button type="button" class="menu-btn" id="menuBtn">☰ Apps & Hubs</button>
-    <a href="https://google.com">Drive</a>
-    <a href="https://google.com">Docs</a>
-    <a href="https://youtube.com">YouTube</a>
-    <a href="https://spotify.com">Spotify</a>
-  </div>
-
-  <div class="drawer-overlay" id="drawer">
-    <div class="drawer-box">
-      <div class="drawer-header">
-        <div class="tabs">
-          <button type="button" class="tab-btn active" data-tab="tab-hubs">Main Hubs</button>
-          <button type="button" class="tab-btn" data-tab="tab-arcade">Web Arcade</button>
-          <button type="button" class="tab-btn" data-tab="tab-school">School & Tools</button>
-        </div>
-        <button type="button" class="close-btn" id="closeBtn">✕</button>
-      </div>
-
-      <div id="tab-hubs" class="tab-content active">
-        <div class="grid-links">
-          <a href="https://poki.com">Poki</a>
-          <a href="https://crazygames.com">CrazyGames</a>
-          <a href="https://coolmathgames.com">Coolmath</a>
-          <a href="https://itch.io">Itch.io Web</a>
-        </div>
-      </div>
-
-      <div id="tab-arcade" class="tab-content">
-        <div class="grid-links">
-          <a href="https://chromedino.com">Dino Run</a>
-          <a href="https://play2048.co">2048</a>
-          <a href="https://tetris.com">Tetris</a>
-          <a href="https://nytimes.com">Wordle</a>
-          <a href="https://slowroads.io">Slow Roads</a>
-          <a href="https://skribbl.io">Skribbl.io</a>
-        </div>
-      </div>
-
-      <div id="tab-school" class="tab-content">
-        <div class="grid-links">
-          <a href="https://google.com">Classroom</a>
-          <a href="https://google.com">Gmail</a>
-          <a href="https://desmos.com">Desmos</a>
-          <a href="https://github.com">GitHub</a>
-        </div>
-      </div>
+<canvas id="rainCanvas"></canvas>
+<nav class="navbar">
+  <button class="nav-item active" data-view="home">🏠 Home</button>
+  <button class="nav-item" data-view="games">🎮 Games</button>
+  <button class="nav-item" data-view="apps">📱 Apps</button>
+  <button class="nav-item" data-view="settings">⚙️ Settings</button>
+  <button class="nav-item" id="fsBtn">⛶ Fullscreen</button>
+</nav>
+<div class="container">
+  <div id="view-home" class="view active">
+    <div class="home-hero">
+      <div class="mond-day" id="day">SUNDAY</div>
+      <div class="mond-clock" id="clock">12:00 AM</div>
+      <input type="text" class="secret-input" id="magicInput" placeholder="Search Google or type 'zmg'..." autocomplete="off">
     </div>
   </div>
-
+  <div id="view-games" class="view">
+    <div class="controls">
+      <select class="category-select" id="catFilter">
+        <option value="all">All</option>
+        <option value="puzzle">Puzzle & Logic</option>
+        <option value="action">Action & Arcade</option>
+        <option value="multiplayer">Multiplayer</option>
+      </select>
+      <label class="fav-toggle"><input type="checkbox" id="favOnly"> Show Favorites Only</label>
+    </div>
+    <div class="card-grid" id="gamesGrid"></div>
+  </div>
+  <div id="view-apps" class="view"><div class="card-grid" id="appsGrid"></div></div>
+  <div id="view-settings" class="view">
+    <div class="settings-panel">
+      <h2>Portal Settings</h2>
+      <div class="setting-row"><span>Background Style</span><button class="toggle-btn" id="themeBtn">Switch to Rainy Forest</button></div>
+      <div class="setting-row"><span>Tab Cloak</span><button class="toggle-btn" id="cloakBtn">Disguise as Google Drive</button></div>
+    </div>
+  </div>
+</div>
 <script>
-  function updateClock() {
-    const now = new Date();
-    const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
-    const months = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
-    document.getElementById('day').textContent = days[now.getDay()];
-    document.getElementById('date').textContent = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
-    let hours = now.getHours();
-    const ampm = hours >= 12 ? 'PM' : 'AM';
-    hours = hours % 12 || 12;
-    const mins = String(now.getMinutes()).padStart(2, '0');
-    document.getElementById('clock').textContent = `${hours}:${mins} ${ampm}`;
+  const GAMES = [
+    { id: "2048", title: "2048", cat: "puzzle", url: "https://play2048.co", color: "#eab308", label: "2048" },
+    { id: "dino", title: "Chrome Dino", cat: "action", url: "https://chromedino.com", color: "#334155", label: "🦖" },
+    { id: "tetris", title: "Tetris", cat: "puzzle", url: "https://tetris.com", color: "#2563eb", label: "TETRIS" },
+    { id: "wordle", title: "Wordle", cat: "puzzle", url: "https://nytimes.com", color: "#16a34a", label: "W" },
+    { id: "slowroads", title: "Slow Roads", cat: "action", url: "https://slowroads.io", color: "#0d9488", label: "🚗" },
+    { id: "skribbl", title: "Skribbl.io", cat: "multiplayer", url: "https://skribbl.io", color: "#7c3aed", label: "✏️" }
+  ];
+  const APPS = [
+    { id: "drive", title: "Google Drive", url: "https://google.com", color: "#1d4ed8", label: "Drive" },
+    { id: "youtube", title: "YouTube", url: "https://youtube.com", color: "#dc2626", label: "YT" },
+    { id: "spotify", title: "Spotify", url: "https://spotify.com", color: "#15803d", label: "♫" },
+    { id: "desmos", title: "Desmos", url: "https://desmos.com", color: "#047857", label: "f(x)" }
+  ];
+  let favs = JSON.parse(localStorage.getItem('portalFavs') || '[]');
+  function toggleFav(e, id) {
+    e.preventDefault(); e.stopPropagation();
+    favs = favs.includes(id) ? favs.filter(f => f !== id) : [...favs, id];
+    localStorage.setItem('portalFavs', JSON.stringify(favs));
+    renderGames();
   }
-  updateClock();
-  setInterval(updateClock, 1000);
-
-  const drawer = document.getElementById('drawer');
-  document.getElementById('menuBtn').addEventListener('click', () => drawer.classList.add('active'));
-  document.getElementById('closeBtn').addEventListener('click', () => drawer.classList.remove('active'));
-  drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.classList.remove('active'); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') drawer.classList.remove('active'); });
-
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(tb => tb.classList.remove('active'));
-      document.getElementById(btn.dataset.tab).classList.add('active');
-      btn.classList.add('active');
-    });
-  });
-
-  const canvas = document.getElementById('rainCanvas');
-  const ctx = canvas.getContext('2d');
-  let w = canvas.width = window.innerWidth;
-  let h = canvas.height = window.innerHeight;
-window.addEventListener('resize', () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
-const drops = Array.from({ length: 110 }, () => ({
-x: Math.random() * w, y: Math.random() * h,
-len: Math.random() * 18 + 10, speed: Math.random() * 8 + 7, opacity: Math.random() * 0.35 + 0.1
-}));
-function drawRain() {
-ctx.clearRect(0, 0, w, h);
-ctx.lineWidth = 1.2;
-ctx.lineCap = 'round';
-for (let d of drops) {
-ctx.strokeStyle = rgba(180, 225, 240, ${d.opacity});
-ctx.beginPath();
-ctx.moveTo(d.x, d.y);
-ctx.lineTo(d.x - 2, d.y + d.len);
-ctx.stroke();
-d.y += d.speed;
-d.x -= 1.2;
-if (d.y > h) { d.y = -d.len; d.x = Math.random() * w; }
+  function renderGames() {
+    const cat = document.getElementById('catFilter').value, onlyFav = document.getElementById('favOnly').checked;
+    document.getElementById('gamesGrid').innerHTML = GAMES
+      .filter(g => (cat === 'all' || g.cat === cat) && (!onlyFav || favs.includes(g.id)))
+      .map(g => `<a class="card" href="${g.url}"><div class="card-thumb" style="background:${g.color}">${g.label}</div><div class="card-footer"><span class="card-title">${g.title}</span><button class="star-btn ${favs.includes(g.id)?'starred':''}" onclick="toggleFav(event,'${g.id}')">${favs.includes(g.id)?'★':'☆'}</button></div></a>`).join('');
+  }
+  document.getElementById('appsGrid').innerHTML = APPS.map(a => `<a class="card" href="${a.url}"><div class="card-thumb" style="background:${a.color}">${a.label}</div><div class="card-footer"><span class="card-title">${a.title}</span></div></a>`).join('');
+  renderGames();
+  document.getElementById('catFilter').onchange = renderGames;
+  document.getElementById('favOnly').onchange = renderGames;
+  function switchView(v) {
+    document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-item[data-view]').forEach(el => el.classList.remove('active'));
+    document.getElementById('view-' + v).classList.add('active');
+    document.querySelector(`.nav-item[data-view="${v}"]`).classList.add('active');
+  }
+  document.querySelectorAll('.nav-item[data-view]').forEach(b => b.onclick = () => switchView(b.dataset.view));
+  const mi = document.getElementById('magicInput');
+  mi.oninput = () => { if (mi.value.trim().toLowerCase() === 'zmg') { mi.value = ''; switchView('games'); } };
+  mi.onkeydown = (e) => { if (e.key === 'Enter' && mi.value.trim()) window.location.href = 'https://google.com' + encodeURIComponent(mi.value); };
+  document.getElementById('fsBtn').onclick = () => !document.fullscreenElement ? document.documentElement.requestFullscreen() : document.exitFullscreen();
+  document.getElementById('themeBtn').onclick = (e) => { document.body.classList.toggle('rain-theme'); e.target.textContent = document.body.classList.contains('rain-theme') ? 'Switch to Cyber Grid' : 'Switch to Rainy Forest'; };
+  document.getElementById('cloakBtn').onclick = () => { document.title = 'My Drive - Google Drive'; };
+  function updateClock() {
+    const now = new Date(), days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+    document.getElementById('day').textContent = days[now.getDay()];
+    let h = now.getHours(), ampm = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+document.getElementById('clock').textContent = ${h}:${String(now.getMinutes()).padStart(2,'0')} ${ampm};
 }
-requestAnimationFrame(drawRain);
+updateClock(); setInterval(updateClock, 1000);
+const c = document.getElementById('rainCanvas'), ctx = c.getContext('2d');
+let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
+window.onresize = () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; };
+const drops = Array.from({ length: 100 }, () => ({ x: Math.random()*w, y: Math.random()*h, len: Math.random()*18+10, s: Math.random()*8+7 }));
+function rain() {
+if (document.body.classList.contains('rain-theme')) {
+ctx.clearRect(0, 0, w, h); ctx.strokeStyle = 'rgba(180,225,240,.28)'; ctx.lineWidth = 1.2;
+for (let d of drops) { ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x-2, d.y+d.len); ctx.stroke(); d.y += d.s; d.x -= 1.2; if (d.y > h) { d.y = -d.len; d.x = Math.random()*w; } }
 }
-drawRain();
+requestAnimationFrame(rain);
+}
+rain();
