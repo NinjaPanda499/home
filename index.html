@@ -44,7 +44,7 @@
     color: rgba(255, 255, 255, 0.65);
   }
 
-  .center-widget { text-align: center; margin-top: -20px; transition: opacity 0.25s ease; }
+  .center-widget { text-align: center; margin-top: -20px; }
 
   .day {
     font-size: 4.5rem;
@@ -248,22 +248,22 @@
   </div>
 
   <div class="dock">
-    <button class="menu-btn" onclick="toggleDrawer()">☰ Apps & Hubs</button>
+    <button type="button" class="menu-btn" id="menuBtn">☰ Apps & Hubs</button>
     <a href="https://google.com">Drive</a>
     <a href="https://google.com">Docs</a>
     <a href="https://youtube.com">YouTube</a>
     <a href="https://spotify.com">Spotify</a>
   </div>
 
-  <div class="drawer-overlay" id="drawer" onclick="if(event.target === this) toggleDrawer()">
+  <div class="drawer-overlay" id="drawer">
     <div class="drawer-box">
       <div class="drawer-header">
         <div class="tabs">
-          <button class="tab-btn active" onclick="openTab(event, 'tab-hubs')">Main Hubs</button>
-          <button class="tab-btn" onclick="openTab(event, 'tab-arcade')">Web Arcade</button>
-          <button class="tab-btn" onclick="openTab(event, 'tab-school')">School & Tools</button>
+          <button type="button" class="tab-btn active" data-tab="tab-hubs">Main Hubs</button>
+          <button type="button" class="tab-btn" data-tab="tab-arcade">Web Arcade</button>
+          <button type="button" class="tab-btn" data-tab="tab-school">School & Tools</button>
         </div>
-        <button class="close-btn" onclick="toggleDrawer()">✕</button>
+        <button type="button" class="close-btn" id="closeBtn">✕</button>
       </div>
 
       <div id="tab-hubs" class="tab-content active">
@@ -302,10 +302,8 @@
     const now = new Date();
     const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
     const months = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
-    
     document.getElementById('day').textContent = days[now.getDay()];
     document.getElementById('date').textContent = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
-    
     let hours = now.getHours();
     const ampm = hours >= 12 ? 'PM' : 'AM';
     hours = hours % 12 || 12;
@@ -315,37 +313,29 @@
   updateClock();
   setInterval(updateClock, 1000);
 
-  function toggleDrawer() {
-    document.getElementById('drawer').classList.toggle('active');
-  }
+  const drawer = document.getElementById('drawer');
+  document.getElementById('menuBtn').addEventListener('click', () => drawer.classList.add('active'));
+  document.getElementById('closeBtn').addEventListener('click', () => drawer.classList.remove('active'));
+  drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.classList.remove('active'); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') drawer.classList.remove('active'); });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') document.getElementById('drawer').classList.remove('active');
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(tb => tb.classList.remove('active'));
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      btn.classList.add('active');
+    });
   });
-
-  function openTab(evt, tabId) {
-    document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(tb => tb.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
-    evt.currentTarget.classList.add('active');
-  }
 
   const canvas = document.getElementById('rainCanvas');
   const ctx = canvas.getContext('2d');
   let w = canvas.width = window.innerWidth;
   let h = canvas.height = window.innerHeight;
-
-  window.addEventListener('resize', () => {
-    w = canvas.width = window.innerWidth;
-    h = canvas.height = window.innerHeight;
-  });
-
-  const drops = Array.from({ length: 110 }, () => ({
-    x: Math.random() * w,
-    y: Math.random() * h,
-    len: Math.random() * 18 + 10,
-    speed: Math.random() * 8 + 7,
-opacity: Math.random() * 0.35 + 0.1
+window.addEventListener('resize', () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
+const drops = Array.from({ length: 110 }, () => ({
+x: Math.random() * w, y: Math.random() * h,
+len: Math.random() * 18 + 10, speed: Math.random() * 8 + 7, opacity: Math.random() * 0.35 + 0.1
 }));
 function drawRain() {
 ctx.clearRect(0, 0, w, h);
