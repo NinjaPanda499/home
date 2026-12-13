@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+  
+  body {
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    /* Dark misty pine forest background */
+    background: linear-gradient(rgba(8, 12, 16, 0.45), rgba(8, 12, 16, 0.7)),
+                url('https://unsplash.com') center/cover no-repeat;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 40px 20px;
+    user-select: none;
+    position: relative;
+  }
+
+  /* Rain layer sits behind text, over wallpaper */
+  #rainCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .top-bar, .center-widget, .dock { position: relative; z-index: 2; }
+
+  .top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 25px;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  .center-widget { text-align: center; margin-top: -30px; }
+
+  .day {
+    font-size: 4.5rem;
+    font-weight: 700;
+    letter-spacing: 18px;
+    text-transform: uppercase;
+    text-shadow: 0 8px 25px rgba(0,0,0,0.5);
+    margin-right: -18px;
+  }
+
+  .date {
+    font-size: 1.1rem;
+    font-weight: 200;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    margin-top: 8px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .clock {
+    font-size: 2.2rem;
+    font-weight: 400;
+    letter-spacing: 6px;
+    margin-top: 18px;
+    color: #99e9f2;
+  }
+
+  .search-box { margin-top: 30px; }
+
+  .search-box input {
+    width: 420px;
+    max-width: 85vw;
+    padding: 14px 24px;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(15, 25, 30, 0.35);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    outline: none;
+    transition: all 0.25s ease;
+  }
+
+  .search-box input::placeholder { color: rgba(255, 255, 255, 0.55); }
+  .search-box input:focus {
+    background: rgba(15, 25, 30, 0.55);
+    border-color: rgba(153, 233, 242, 0.6);
+    box-shadow: 0 0 20px rgba(153, 233, 242, 0.2);
+  }
+
+  .dock {
+    display: flex;
+    gap: 16px;
+    padding: 12px 24px;
+    border-radius: 22px;
+    background: rgba(10, 18, 22, 0.5);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .dock a {
+    text-decoration: none;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  .dock a:hover {
+    transform: translateY(-5px);
+    background: rgba(153, 233, 242, 0.25);
+  }
+</style>
+</head>
+<body>
+
+  <canvas id="rainCanvas"></canvas>
+
+  <div class="top-bar">
+    <span>RAINMETER // WEB</span>
+    <span>ATMOSPHERE: RAIN</span>
+  </div>
+
+  <div class="center-widget">
+    <div class="day" id="day">SUNDAY</div>
+    <div class="date" id="date">DECEMBER 13, 2026</div>
+    <div class="clock" id="clock">12:00 AM</div>
+
+    <form class="search-box" action="https://google.com" method="GET">
+      <input type="text" name="q" placeholder="Search the web..." autocomplete="off" autofocus>
+    </form>
+  </div>
+
+  <div class="dock">
+    <a href="https://google.com">Drive</a>
+    <a href="https://google.com">Docs</a>
+    <a href="https://youtube.com">YouTube</a>
+    <a href="https://spotify.com">Spotify</a>
+    <a href="https://github.com">GitHub</a>
+  </div>
+
+<script>
+  // Live Clock
+  function updateClock() {
+    const now = new Date();
+    const days = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+    const months = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+    
+    document.getElementById('day').textContent = days[now.getDay()];
+    document.getElementById('date').textContent = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+    
+    let hours = now.getHours();
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    const mins = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('clock').textContent = `${hours}:${mins} ${ampm}`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Lightweight Raindrop Engine
+  const canvas = document.getElementById('rainCanvas');
+  const ctx = canvas.getContext('2d');
+  let w = canvas.width = window.innerWidth;
+  let h = canvas.height = window.innerHeight;
+
+  window.addEventListener('resize', () => {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  });
+
+  const drops = [];
+  const dropCount = 110; // Keep around 100 for ultra-smooth Chromebook performance
+
+  for (let i = 0; i < dropCount; i++) {
+    drops.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      len: Math.random() * 18 + 10,
+      speed: Math.random() * 8 + 7,
+      opacity: Math.random() * 0.35 + 0.1
+    });
+  }
+
+  function drawRain() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = 1.2;
+    ctx.lineCap = 'round';
+
+    for (let i = 0; i < drops.length; i++) {
+      const d = drops[i];
+      ctx.strokeStyle = `rgba(180, 225, 240, ${d.opacity})`;
+      ctx.beginPath();
+      ctx.moveTo(d.x, d.y);
+      ctx.lineTo(d.x - 2, d.y + d.len); // Slight wind slant
+      ctx.stroke();
+
+      d.y += d.speed;
+      d.x -= 1.2;
+
+      if (d.y > h) {
+        d.y = -d.len;
+        d.x = Math.random() * w;
+      }
+    }
+    requestAnimationFrame(drawRain);
+  }
+  drawRain();
+</script>
+</body>
+</html>
